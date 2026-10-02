@@ -6,6 +6,8 @@ import { revalidatePath } from 'next/cache'
 import Anthropic from '@anthropic-ai/sdk'
 import { hasSufficientTokens, deductTokens, calculateTokensFromCost } from '../tokens/tokenActions'
 import { getResend } from '@/lib/resend'
+import { CHAT_MODEL } from '@/lib/ai/models'
+import { reportAnthropicError } from '@/lib/ai/errors'
 
 const anthropic = new Anthropic({
     apiKey: process.env.ANTHROPIC_API_KEY,
@@ -329,8 +331,10 @@ Remember to:
 async function generateTitle(userMessage, assistantMessage) {
     try {
         const response = await anthropic.messages.create({
-            model: 'claude-sonnet-4-20250514',
+            model: CHAT_MODEL,
             max_tokens: 50,
+            // Thinking off (Sonnet 5.5 defaults to adaptive) so content[0] stays the text block
+            thinking: { type: 'between_tools' },
             messages: [
                 {
                     role: 'user',
@@ -343,7 +347,7 @@ Assistant replied about: "${assistantMessage.substring(0, 200)}"`
         })
         return response.content[0].text.trim()
     } catch (error) {
-        console.error('Error generating title:', error)
+        reportAnthropicError(error, { stage: 'generateTitle', model: CHAT_MODEL })
         return 'New Conversation'
     }
 }
@@ -443,7 +447,7 @@ export async function sendMessage(conversationId, userMessage, context = {}) {
         ]
 
         carloGroup('--- API REQUEST ---')
-        carloLog('Model:', 'claude-sonnet-4-20250514')
+        carloLog('Model:', CHAT_MODEL)
         carloLog('Max tokens:', 2048)
         carloLog('Messages count:', messages.length)
         carloLog('Messages:', messages)
@@ -453,8 +457,10 @@ export async function sendMessage(conversationId, userMessage, context = {}) {
 
         // Call Claude API
         const response = await anthropic.messages.create({
-            model: 'claude-sonnet-4-20250514',
+            model: CHAT_MODEL,
             max_tokens: 2048,
+            // Thinking off (Sonnet 5.5 defaults to adaptive) so content[0] stays the text block
+            thinking: { type: 'between_tools' },
             system: systemPrompt,
             messages: messages,
         })
@@ -593,7 +599,7 @@ export async function sendMessage(conversationId, userMessage, context = {}) {
         }
     } catch (error) {
         console.error('--- CARLO ERROR ---')
-        console.error('Error calling Claude API:', error)
+        reportAnthropicError(error, { stage: 'sendMessage', model: CHAT_MODEL })
         carloGroupEnd()
         return { error: 'Failed to get response from Carlo. Please try again.' }
     }

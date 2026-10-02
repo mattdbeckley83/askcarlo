@@ -3,6 +3,8 @@
 import { auth } from '@clerk/nextjs/server'
 import Anthropic from '@anthropic-ai/sdk'
 import { hasSufficientTokens, deductTokens, calculateTokensFromCost } from '../tokens/tokenActions'
+import { EXTRACTION_MODEL } from '@/lib/ai/models'
+import { reportAnthropicError } from '@/lib/ai/errors'
 
 const PERPLEXITY_API_KEY = process.env.PERPLEXITY_API_KEY
 const ANTHROPIC_API_KEY = process.env.ANTHROPIC_API_KEY
@@ -142,16 +144,24 @@ Return ONLY the JSON object, no other text or markdown formatting.`
 
     const startTime = Date.now()
 
-    const message = await anthropic.messages.create({
-        model: 'claude-sonnet-4-20250514',
-        max_tokens: 1024,
-        messages: [
-            {
-                role: 'user',
-                content: claudePrompt,
-            },
-        ],
-    })
+    let message
+    try {
+        message = await anthropic.messages.create({
+            model: EXTRACTION_MODEL,
+            max_tokens: 1024,
+            messages: [
+                {
+                    role: 'user',
+                    content: claudePrompt,
+                },
+            ],
+        })
+    } catch (apiError) {
+        // error.message contains the raw API JSON — never surface it to the user
+        reportAnthropicError(apiError, { stage: 'extractFromUrl', model: EXTRACTION_MODEL })
+        sfGroupEnd()
+        throw new Error('Product lookup is temporarily unavailable. Please fill in the form manually.')
+    }
 
     const latency = Date.now() - startTime
     const content = message.content[0]?.text || '{}'
