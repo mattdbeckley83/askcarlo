@@ -22,7 +22,7 @@ const dropdownItemList = [
     },
 ]
 
-const _UserDropdown = () => {
+const UserDropdownBase = () => {
     const { session, isLoaded } = useCurrentSession()
     const { signOut } = useClerk()
     const [mounted, setMounted] = useState(false)
@@ -103,6 +103,6 @@ const _UserDropdown = () => {
     )
 }
 
-const UserDropdown = withHeaderItem(_UserDropdown)
+const UserDropdown = withHeaderItem(UserDropdownBase)
 
 export default UserDropdown

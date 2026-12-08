@@ -6,7 +6,7 @@
     "dev": "next dev --turbopack",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint",
+    "lint": "eslint src",
     "prettier": "npx prettier src --check",
     "prettier:fix": "npm run prettier -- --write"
   },
