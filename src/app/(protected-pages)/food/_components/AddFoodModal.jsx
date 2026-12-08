@@ -11,9 +11,6 @@ import Spinner from '@/components/ui/Spinner'
 import { PiSparkle, PiLink } from 'react-icons/pi'
 import { addItem } from '@/server/actions/items/addItem'
 import { extractFromUrl } from '@/server/actions/items/extractFromUrl'
-import { useTokenBalance } from '@/lib/contexts/TokenBalanceContext'
-import toast from '@/components/ui/toast'
-import Notification from '@/components/ui/Notification'
 
 const weightUnitOptions = [
     { value: 'oz', label: 'oz' },
@@ -34,7 +31,6 @@ const loadingMessages = [
 ]
 
 const AddFoodModal = ({ isOpen, onClose, categories = [], foodTypeId }) => {
-    const { updateBalance, refresh } = useTokenBalance()
     const [isPending, startTransition] = useTransition()
     const [error, setError] = useState(null)
     const [productUrl, setProductUrl] = useState('')
@@ -213,20 +209,6 @@ const AddFoodModal = ({ isOpen, onClose, categories = [], foodTypeId }) => {
             if (result.error) {
                 setError(result.error)
             } else {
-                if (result.tokensAwarded) {
-                    refresh()
-                    toast.push(
-                        <Notification
-                            title="First food item added"
-                            duration={6000}
-                            closable
-                        >
-                            <span className="text-xs font-medium text-indigo-600 dark:text-indigo-400">
-                                +{result.tokensAwarded} tokens earned
-                            </span>
-                        </Notification>
-                    )
-                }
                 setProductUrl('')
                 setExtractionWarning(null)
                 setFormState({

@@ -17,7 +17,7 @@ export async function getProfile() {
         // Get user data from database
         const { data: dbUser, error: userError } = await supabaseAdmin
             .from('users')
-            .select('*')
+            .select('email, first_name, last_name, created_at, ai_context')
             .eq('id', userId)
             .single()
 

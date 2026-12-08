@@ -6,9 +6,6 @@ import Checkbox from '@/components/ui/Checkbox'
 import Button from '@/components/ui/Button'
 import { updateActivities } from '@/server/actions/profile/updateActivities'
 import { updateAiContext } from '@/server/actions/profile/updateAiContext'
-import { useTokenBalance } from '@/lib/contexts/TokenBalanceContext'
-import toast from '@/components/ui/toast'
-import Notification from '@/components/ui/Notification'
 
 const MAX_ACTIVITY_NOTES_LENGTH = 500
 const MAX_AI_CONTEXT_LENGTH = 1000
@@ -25,7 +22,6 @@ const ProfileForm = ({
     const [aiContext, setAiContext] = useState(user.aiContext || '')
     const [isPending, startTransition] = useTransition()
     const [saveStatus, setSaveStatus] = useState(null)
-    const { refresh } = useTokenBalance()
 
     const handleActivityToggle = (activityId, checked) => {
         setSelectedIds((prev) => {
@@ -85,25 +81,6 @@ const ProfileForm = ({
             const contextResult = await updateAiContext(aiContext)
 
             if (activitiesResult.success && contextResult.success) {
-                if (activitiesResult.tokensAwarded) {
-                    refresh()
-                    toast.push(
-                        <Notification
-                            title="Activities selected"
-                            duration={6000}
-                            closable
-                        >
-                            <div className="flex flex-col gap-1.5">
-                                <span className="text-xs font-medium text-indigo-600 dark:text-indigo-400">
-                                    +{activitiesResult.tokensAwarded} tokens earned
-                                </span>
-                                <a href="/home" className="text-xs font-medium text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200">
-                                    Continue setup →
-                                </a>
-                            </div>
-                        </Notification>
-                    )
-                }
                 setSaveStatus('success')
                 setTimeout(() => setSaveStatus(null), 3000)
             } else {

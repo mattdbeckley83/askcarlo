@@ -8,14 +8,10 @@ import Input from '@/components/ui/Input'
 import Select from '@/components/ui/Select'
 import FormItem from '@/components/ui/Form/FormItem'
 import { addTrip } from '@/server/actions/trips/addTrip'
-import { useTokenBalance } from '@/lib/contexts/TokenBalanceContext'
-import toast from '@/components/ui/toast'
-import Notification from '@/components/ui/Notification'
 
 const AddTripModal = ({ isOpen, onClose, activities = [] }) => {
     const router = useRouter()
     const [isPending, startTransition] = useTransition()
-    const { refresh } = useTokenBalance()
     const [error, setError] = useState(null)
     const [showTrailDetails, setShowTrailDetails] = useState(false)
     const [formState, setFormState] = useState({
@@ -73,25 +69,6 @@ const AddTripModal = ({ isOpen, onClose, activities = [] }) => {
             if (result.error) {
                 setError(result.error)
             } else {
-                if (result.tokensAwarded) {
-                    refresh()
-                    toast.push(
-                        <Notification
-                            title="First trip created"
-                            duration={6000}
-                            closable
-                        >
-                            <div className="flex flex-col gap-1.5">
-                                <span className="text-xs font-medium text-indigo-600 dark:text-indigo-400">
-                                    +{result.tokensAwarded} tokens earned
-                                </span>
-                                <a href="/home" className="text-xs font-medium text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200">
-                                    Continue setup →
-                                </a>
-                            </div>
-                        </Notification>
-                    )
-                }
                 // Reset form and navigate to the new trip
                 resetForm()
                 onClose()

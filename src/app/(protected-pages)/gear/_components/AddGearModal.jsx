@@ -12,9 +12,6 @@ import Link from 'next/link'
 import { PiSparkle, PiLink } from 'react-icons/pi'
 import { addItem } from '@/server/actions/items/addItem'
 import { extractFromUrl } from '@/server/actions/items/extractFromUrl'
-import { useTokenBalance } from '@/lib/contexts/TokenBalanceContext'
-import toast from '@/components/ui/toast'
-import Notification from '@/components/ui/Notification'
 
 const weightUnitOptions = [
     { value: 'oz', label: 'oz' },
@@ -42,7 +39,6 @@ const loadingMessages = [
 ]
 
 const AddGearModal = ({ isOpen, onClose, categories = [], gearTypeId }) => {
-    const { updateBalance, refresh } = useTokenBalance()
     const [isPending, startTransition] = useTransition()
     const [error, setError] = useState(null)
     const [productUrl, setProductUrl] = useState('')
@@ -218,25 +214,6 @@ const AddGearModal = ({ isOpen, onClose, categories = [], gearTypeId }) => {
             if (result.error) {
                 setError(result.error)
             } else {
-                if (result.tokensAwarded) {
-                    refresh()
-                    toast.push(
-                        <Notification
-                            title="First gear item added"
-                            duration={6000}
-                            closable
-                        >
-                            <div className="flex flex-col gap-1.5">
-                                <span className="text-xs font-medium text-indigo-600 dark:text-indigo-400">
-                                    +{result.tokensAwarded} tokens earned
-                                </span>
-                                <a href="/home" className="text-xs font-medium text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200">
-                                    Continue setup →
-                                </a>
-                            </div>
-                        </Notification>
-                    )
-                }
                 setProductUrl('')
                 setExtractionWarning(null)
                 setFormState({

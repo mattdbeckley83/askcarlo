@@ -4,7 +4,6 @@ import Header from '@/components/template/Header'
 import MobileNav from '@/components/template/MobileNav'
 import SideNavToggle from '@/components/template/SideNavToggle'
 import LayoutBase from '@/components/template/LayoutBase'
-import TokenBalance from '@/components/ui/TokenBalance'
 import UserProfileDropdown from '@/components/template/UserProfileDropdown'
 import { LAYOUT_COLLAPSIBLE_SIDE } from '@/constants/theme.constant'
 
@@ -27,7 +26,6 @@ const CollapsibleSide = ({ children }) => {
                         }
                         headerEnd={
                             <div className="flex items-center gap-8">
-                                <TokenBalance />
                                 <UserProfileDropdown hoverable={false} />
                             </div>
                         }
