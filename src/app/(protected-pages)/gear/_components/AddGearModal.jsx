@@ -152,10 +152,6 @@ const AddGearModal = ({ isOpen, onClose, categories = [], gearTypeId }) => {
             }
 
             if (result.success && result.data) {
-                if (typeof result.newBalance === 'number') {
-                    updateBalance(result.newBalance)
-                }
-
                 const data = result.data
 
                 if (data.confidence < 0.5) {

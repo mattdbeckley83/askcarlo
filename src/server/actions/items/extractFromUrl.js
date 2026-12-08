@@ -2,7 +2,6 @@
 
 import { auth } from '@clerk/nextjs/server'
 import Anthropic from '@anthropic-ai/sdk'
-import { hasSufficientTokens, deductTokens, calculateTokensFromCost } from '../tokens/tokenActions'
 import { EXTRACTION_MODEL } from '@/lib/ai/models'
 import { reportAnthropicError } from '@/lib/ai/errors'
 
@@ -249,19 +248,9 @@ export async function extractFromUrl(url) {
         return { error: 'Unauthorized' }
     }
 
-    // Check token balance
-    const tokenCheck = await hasSufficientTokens()
-    sfLog('Token check:', tokenCheck)
-
-    if (!tokenCheck.allowed) {
-        sfLog('Insufficient tokens:', tokenCheck.balance)
-        sfGroupEnd()
-        return {
-            error: 'insufficient_tokens',
-            message: 'You need tokens to use smart-fill.',
-            balance: tokenCheck.balance,
-        }
-    }
+    // RATE_LIMIT_HOOK: per-user smart-fill rate limit goes here (after auth +
+    // URL validation, before any paid Perplexity/Anthropic call). Smart-fill is
+    // free now, so this must be in place before deploy.
 
     // Check API keys
     if (!PERPLEXITY_API_KEY) {
@@ -287,7 +276,7 @@ export async function extractFromUrl(url) {
         }
 
         // Stage 2: Extract structured data with Claude
-        const { data: extractedData, usage: claudeUsage } = await extractWithClaude(perplexityResponse, trimmedUrl)
+        const { data: extractedData } = await extractWithClaude(perplexityResponse, trimmedUrl)
 
         sfGroup('--- FINAL ITEM FIELDS ---')
         sfLog('name:', extractedData.name)
@@ -302,32 +291,6 @@ export async function extractFromUrl(url) {
         sfLog('calories:', extractedData.calories)
         sfGroupEnd()
 
-        // Calculate and deduct tokens
-        // Perplexity cost is estimated at ~$0.005 per call (0.5 cents)
-        const perplexityCostCents = 0.5
-        const { tokens: claudeTokens, costCents: claudeCostCents } = await calculateTokensFromCost(
-            claudeUsage.input_tokens,
-            claudeUsage.output_tokens
-        )
-        const totalCostCents = perplexityCostCents + claudeCostCents
-        const tokensUsed = Math.max(1, Math.ceil(totalCostCents * 2))
-
-        sfLog('Smart-fill tokens to deduct:', tokensUsed, 'Total cost cents:', totalCostCents)
-
-        const deductResult = await deductTokens(
-            tokensUsed,
-            'smart_fill',
-            `Smart-fill: ${trimmedUrl.substring(0, 50)}${trimmedUrl.length > 50 ? '...' : ''}`,
-            Math.round(totalCostCents * 100), // Store as integer
-            claudeUsage.input_tokens,
-            claudeUsage.output_tokens
-        )
-
-        if (deductResult.error) {
-            sfLog('Warning: Token deduction failed:', deductResult.error)
-            // Continue anyway - extraction was successful
-        }
-
         const totalTime = Date.now() - startTime
         sfLog('Total extraction time (ms):', totalTime)
         sfLog('--- SMART-FILL DEBUG END ---')
@@ -336,8 +299,6 @@ export async function extractFromUrl(url) {
         return {
             success: true,
             data: extractedData,
-            tokensUsed,
-            newBalance: deductResult.newBalance,
         }
     } catch (error) {
         console.error('--- SMART-FILL ERROR ---')
