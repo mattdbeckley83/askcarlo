@@ -142,7 +142,7 @@ const ProfileForm = ({
                     <div>
                         <h2 className="text-lg font-semibold">My Activities</h2>
                         <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-                            Select the outdoor activities you enjoy. Carlo uses this to personalize recommendations.
+                            Select the outdoor activities you enjoy. Connected AI assistants can read this to personalize advice.
                         </p>
                     </div>
 
@@ -191,7 +191,7 @@ const ProfileForm = ({
                                             <textarea
                                                 value={note}
                                                 onChange={(e) => handleNoteChange(activity.id, e.target.value)}
-                                                placeholder={`Tell Carlo more about your ${activity.name} style... (optional)`}
+                                                placeholder="Notes about this activity (optional)"
                                                 rows={2}
                                                 className="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg resize-none focus:outline-none focus:ring-2 focus:ring-[#fe7f2d] focus:border-[#fe7f2d] bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
                                             />
@@ -209,13 +209,13 @@ const ProfileForm = ({
                 </div>
             </Card>
 
-            {/* Anything else Carlo should know */}
+            {/* Notes for your AI assistant */}
             <Card>
                 <div className="flex flex-col gap-4">
                     <div>
-                        <h2 className="text-lg font-semibold">Anything else Carlo should know?</h2>
+                        <h2 className="text-lg font-semibold">Notes for your AI assistant</h2>
                         <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-                            Optional - helps Carlo give better recommendations
+                            Shared with AI assistants you connect to Carlo (like Claude). Use it for things like experience level, injuries to plan around, or gear philosophy.
                         </p>
                     </div>
 

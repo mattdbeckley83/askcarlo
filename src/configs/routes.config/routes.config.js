@@ -65,14 +65,6 @@ export const protectedRoutes = {
             pageContainerType: 'gutterless',
         },
     },
-    '/support': {
-        key: 'support',
-        authority: [],
-        meta: {
-            pageBackgroundType: 'gray',
-            pageContainerType: 'contained',
-        },
-    },
 }
 
 export const publicRoutes = {
