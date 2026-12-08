@@ -4,6 +4,7 @@ import { auth } from '@clerk/nextjs/server'
 import Anthropic from '@anthropic-ai/sdk'
 import { EXTRACTION_MODEL } from '@/lib/ai/models'
 import { reportAnthropicError } from '@/lib/ai/errors'
+import { checkSmartFillLimit, logSmartFillEvent } from '@/server/lib/smartFillRateLimit'
 
 const PERPLEXITY_API_KEY = process.env.PERPLEXITY_API_KEY
 const ANTHROPIC_API_KEY = process.env.ANTHROPIC_API_KEY
@@ -248,10 +249,22 @@ export async function extractFromUrl(url) {
         return { error: 'Unauthorized' }
     }
 
-    // RATE_LIMIT_HOOK: per-user smart-fill rate limit goes here (after auth +
-    // URL validation, before any paid Perplexity/Anthropic call). Smart-fill is
-    // free now, so this must be in place before deploy.
+    // Per-user rate limit, checked before any paid Perplexity/Anthropic call
+    const rateLimit = await checkSmartFillLimit(userId)
+    sfLog('Rate limit:', rateLimit)
+    if (!rateLimit.allowed) {
+        sfGroupEnd()
+        return { success: false, error: 'rate_limited' }
+    }
 
+    const result = await runExtraction(trimmedUrl, startTime)
+    await logSmartFillEvent(userId, trimmedUrl, result)
+    return result
+}
+
+// The extraction itself (API-key check, Perplexity, Claude). Always resolves
+// to { success: true, data } or { error }, never throws.
+async function runExtraction(trimmedUrl, startTime) {
     // Check API keys
     if (!PERPLEXITY_API_KEY) {
         console.error('PERPLEXITY_API_KEY not configured')

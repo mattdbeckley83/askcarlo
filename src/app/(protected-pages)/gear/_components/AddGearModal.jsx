@@ -143,7 +143,11 @@ const AddGearModal = ({ isOpen, onClose, categories = [], gearTypeId }) => {
             const result = await extractFromUrl(productUrl)
 
             if (result.error) {
-                setError(result.error)
+                setError(
+                    result.error === 'rate_limited'
+                        ? "You've hit today's smart-fill limit. You can still add items manually; smart-fill frees up again within 24 hours."
+                        : result.error
+                )
                 return
             }
 
