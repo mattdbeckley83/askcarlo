@@ -9,7 +9,7 @@ export const metadata = {
 async function getUserData(userId) {
     const { data: user, error } = await supabaseAdmin
         .from('users')
-        .select('first_name, has_added_gear, has_added_trip, has_used_carlo_chat, has_completed_profile, onboarding_completed')
+        .select('first_name, has_added_gear, has_added_trip, has_completed_profile, onboarding_completed')
         .eq('id', userId)
         .single()
 
@@ -30,7 +30,6 @@ export default async function HomePage() {
     const onboardingStatus = {
         hasAddedGear: userData?.has_added_gear || false,
         hasAddedTrip: userData?.has_added_trip || false,
-        hasUsedCarlo: userData?.has_used_carlo_chat || false,
         hasCompletedProfile: userData?.has_completed_profile || false,
         onboardingCompleted: userData?.onboarding_completed || false,
     }

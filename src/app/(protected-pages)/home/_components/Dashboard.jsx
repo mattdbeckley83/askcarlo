@@ -7,7 +7,6 @@ export default function Dashboard({ onboardingStatus }) {
     const isOnboardingComplete =
         onboardingStatus.hasAddedGear &&
         onboardingStatus.hasAddedTrip &&
-        onboardingStatus.hasUsedCarlo &&
         onboardingStatus.hasCompletedProfile
 
     return (

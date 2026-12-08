@@ -28,13 +28,6 @@ export default function OnboardingChecklist({ onboardingStatus }) {
             completed: onboardingStatus.hasAddedTrip,
             href: '/trips?action=add',
         },
-        {
-            id: 'carlo',
-            label: 'Chat with Carlo',
-            description: 'Get personalized advice from our AI assistant',
-            completed: onboardingStatus.hasUsedCarlo,
-            href: '/conversations',
-        },
     ]
 
     const completedCount = checklistItems.filter((item) => item.completed).length
@@ -59,7 +52,7 @@ export default function OnboardingChecklist({ onboardingStatus }) {
                     strokeColor="bg-[#fe7f2d]"
                 />
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     {checklistItems.map((item) => (
                         <Link
                             key={item.id}
