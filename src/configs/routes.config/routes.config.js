@@ -49,14 +49,6 @@ export const protectedRoutes = {
             pageContainerType: 'contained',
         },
     },
-    '/conversations': {
-        key: 'conversations',
-        authority: [],
-        meta: {
-            pageContainerType: 'gutterless',
-            footer: false,
-        },
-    },
     '/profile': {
         key: 'profile',
         authority: [],

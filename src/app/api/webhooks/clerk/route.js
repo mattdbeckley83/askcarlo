@@ -81,13 +81,12 @@ export async function POST(req) {
                             </p>
                             <p style="font-size:16px;line-height:1.6;margin:0 0 16px;">Here is how to get started:</p>
                             <ol style="font-size:16px;line-height:1.8;margin:0 0 32px;padding-left:20px;">
-                                <li>Complete your user <strong>profile</strong> so Carlo knows your adventure preferences.</li>
+                                <li>Complete your user <strong>profile</strong> with your adventure preferences.</li>
                                 <li>Add your gear to the <strong>Gear Closet</strong>.</li>
                                 <li>Create your first <strong>Trip</strong>.</li>
-                                <li>Start a conversation with <strong>Carlo</strong> for personalized advice.</li>
                             </ol>
                             <p style="font-size:16px;line-height:1.6;margin:0 0 16px;">
-                                We'd love to hear from you and make sure Carlo is giving you great advice. Hit "Reply" and let me know if there is anything you need. I read and reply to every email.
+                                We'd love to hear from you and make sure Carlo is working well for you. Hit "Reply" and let me know if there is anything you need. I read and reply to every email.
                             </p>
                             <p style="font-size:16px;line-height:1.6;margin:0 0 4px;">Cheers,</p>
                             <p style="font-size:16px;line-height:1.6;margin:0 0 40px;">Matt</p>
@@ -96,7 +95,7 @@ export async function POST(req) {
                             </p>
                         </div>
                     `,
-                    text: `Hi ${name},\n\nMy name is Matt and I'm one of the creators of Carlo, your new digital basecamp for backcountry adventures. We built this platform to help outdoor enthusiasts of any skill/experience level make more confident decisions around trip planning, gear, nutrition and everything in between. We hope these tools help you get into the wilderness more often and confidently plan out some epic adventures.\n\nHere is how to get started:\n\n1. Complete your user profile so Carlo knows your adventure preferences.\n2. Add your gear to the Gear Closet.\n3. Create your first Trip.\n4. Start a conversation with Carlo for personalized advice.\n\nWe'd love to hear from you and make sure Carlo is giving you great advice. Hit "Reply" and let me know if there is anything you need. I read and reply to every email.\n\nCheers,\nMatt`,
+                    text: `Hi ${name},\n\nMy name is Matt and I'm one of the creators of Carlo, your new digital basecamp for backcountry adventures. We built this platform to help outdoor enthusiasts of any skill/experience level make more confident decisions around trip planning, gear, nutrition and everything in between. We hope these tools help you get into the wilderness more often and confidently plan out some epic adventures.\n\nHere is how to get started:\n\n1. Complete your user profile with your adventure preferences.\n2. Add your gear to the Gear Closet.\n3. Create your first Trip.\n\nWe'd love to hear from you and make sure Carlo is working well for you. Hit "Reply" and let me know if there is anything you need. I read and reply to every email.\n\nCheers,\nMatt`,
                 }),
                 resend.emails.send({
                     from: 'matt@askcarlo.ai',

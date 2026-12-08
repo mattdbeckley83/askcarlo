@@ -2,7 +2,7 @@
 
 ## Project Overview
 
-Carlo is an AI-powered backpacking trip planning application that helps users manage gear, plan trips, and get personalized recommendations through Carlo, an AI assistant.
+Carlo is a backpacking trip planning application that helps users manage gear and food, plan trips, and analyze pack weight. AI is used only for URL smart-fill (product lookup); there is no in-app AI chat and no payments/token system.
 
 **Status:** Fresh rebuild on new template (app.askcarlo.ai)
 **Previous version:** alpha.askcarlo.ai (legacy) (reference for features, not code)
@@ -29,9 +29,9 @@ Carlo is an AI-powered backpacking trip planning application that helps users ma
 - Supabase (PostgreSQL + Row Level Security)
 - Clerk (Authentication)
 
-**AI:**
-- Anthropic Claude API (Sonnet 4)
-- Perplexity AI (web search enrichment)
+**AI (smart-fill only):**
+- Perplexity AI (stage 1: product lookup from URL)
+- Anthropic Claude API (stage 2: structured extraction; model in `src/lib/ai/models.js`)
 
 ## Database Schema
 
@@ -47,8 +47,7 @@ Carlo is an AI-powered backpacking trip planning application that helps users ma
 - first_gear_added_at (timestamp, nullable)
 - has_added_trip (boolean, default false)
 - first_trip_added_at (timestamp, nullable)
-- has_used_carlo_chat (boolean, default false)
-- first_carlo_chat_at (timestamp, nullable)
+- has_used_carlo_chat / first_carlo_chat_at — DEPRECATED (chat removed; dropped in follow-up migration)
 - has_completed_profile (boolean, default false)
 - profile_completed_at (timestamp, nullable)
 - onboarding_completed (boolean, default false)
@@ -147,24 +146,12 @@ Carlo is an AI-powered backpacking trip planning application that helps users ma
 
 **Critical:** No weight snapshot. Changes to item weight affect ALL trips retroactively (by design for MVP).
 
-#### conversations
-```sql
-- id (uuid, primary key)
-- user_id (uuid, foreign key → users)
-- title (text, nullable) - auto-generated
-- template (text, nullable) - "upgrade_gear", "compare_gear", null
-- created_at (timestamp)
-- updated_at (timestamp)
-```
-
-#### conversation_messages
-```sql
-- id (uuid, primary key)
-- conversation_id (uuid, foreign key → conversations, on delete cascade)
-- role (text) - "user" or "assistant"
-- content (text)
-- created_at (timestamp)
-```
+**Removed features:** In-app AI chat (conversations, templates), the token
+system, Stripe payments and referrals were removed from the app code
+(branch `rebuild/remove-ai-tokens`). Their DB tables/columns/trigger are
+dropped in a follow-up migration; until then the code must not read or write
+them. `users.ai_context` and `user_activities.notes` are kept as notes for
+external AI assistants a user connects to Carlo.
 
 ## Analytics Logic
 
@@ -187,7 +174,6 @@ Base Weight = Total Weight - Consumable Weight - Worn Weight
 **Clerk Integration:**
 - Handles all authentication (email, OAuth)
 - User ID synced to Supabase users table
-- Clerk metadata stores subscription tier: `planType: "free" | "pro"`
 
 **Row Level Security (RLS):**
 - All user data tables: Users can only access their own data
@@ -201,11 +187,10 @@ Base Weight = Total Weight - Consumable Weight - Worn Weight
 3. Gear management (single list)
 4. Trip planning
 5. Basic analytics (total/base/worn/consumable weight)
-6. Carlo AI assistant (basic chat)
+6. URL smart-fill for gear/food
 
 ### Phase 2 (User-Driven)
 - Multi-list support (if users request)
-- Advanced Carlo templates (upgrade gear, compare gear)
 - Food pantry
 - Import from LighterPack
 
@@ -284,7 +269,6 @@ CLERK_SECRET_KEY=[clerk_secret]
 2. Configure authentication
 3. Build gear management features
 4. Build trip planning features
-5. Integrate Carlo AI assistant
 
 ---
 

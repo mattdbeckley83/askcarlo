@@ -69,17 +69,7 @@ const navigationConfig = [
                 type: NAV_ITEM_TYPE_ITEM,
                 authority: [],
                 subMenu: [],
-            },
-            {
-                key: 'conversations',
-                path: '/conversations',
-                title: 'Ask Carlo',
-                translateKey: 'nav.conversations',
-                icon: 'carlo',
-                type: NAV_ITEM_TYPE_ITEM,
-                authority: [],
-                subMenu: [],
-            },
+            }
         ],
     },
 ]
