@@ -1,7 +1,6 @@
 import { auth, currentUser } from '@clerk/nextjs/server'
 import { supabaseAdmin } from '@/lib/supabase-admin'
 import Dashboard from './_components/Dashboard'
-import ReferralActivate from './_components/ReferralActivate'
 
 export const metadata = {
     title: 'Home | Carlo',
@@ -37,11 +36,8 @@ export default async function HomePage() {
     }
 
     return (
-        <>
-            <ReferralActivate />
-            <Dashboard
-                onboardingStatus={onboardingStatus}
-            />
-        </>
+        <Dashboard
+            onboardingStatus={onboardingStatus}
+        />
     )
 }
