@@ -31,7 +31,6 @@ export async function updateAiContext(aiContext) {
         }
 
         revalidatePath('/profile')
-        revalidatePath('/conversations')
         return { success: true }
     } catch (error) {
         console.error('Error in updateAiContext:', error)

@@ -19,7 +19,6 @@ export default function SideNavOnboardingProgress() {
         status.hasCompletedProfile,
         status.hasAddedGear,
         status.hasAddedTrip,
-        status.hasUsedCarlo,
     ]
     const completedCount = steps.filter(Boolean).length
     const total = steps.length

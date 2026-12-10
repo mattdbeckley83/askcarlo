@@ -4,6 +4,7 @@ import { auth } from '@clerk/nextjs/server'
 import { supabaseAdmin } from '@/lib/supabase-admin'
 import { revalidatePath } from 'next/cache'
 import { getCategoryColor } from '@/lib/constants/colors'
+import { checkAndCompleteOnboarding } from '@/server/lib/onboarding'
 
 const BATCH_SIZE = 10
 
@@ -154,6 +155,8 @@ export async function importLighterpackCSV(items, gearTypeId) {
                 })
                 .eq('id', userId)
         }
+
+        await checkAndCompleteOnboarding(userId)
 
         revalidatePath('/gear')
         revalidatePath('/home')

@@ -6,7 +6,7 @@ import withHeaderItem from '@/utils/hoc/withHeaderItem'
 import Link from 'next/link'
 import { useClerk } from '@clerk/nextjs'
 import useCurrentSession from '@/utils/hooks/useCurrentSession'
-import { PiUserDuotone, PiSignOutDuotone, PiUserCircleDuotone, PiQuestionDuotone } from 'react-icons/pi'
+import { PiUserDuotone, PiSignOutDuotone, PiUserCircleDuotone, PiEnvelopeSimpleDuotone } from 'react-icons/pi'
 
 const dropdownItemList = [
     {
@@ -15,13 +15,14 @@ const dropdownItemList = [
         icon: <PiUserCircleDuotone />,
     },
     {
-        label: 'Support',
-        path: '/support',
-        icon: <PiQuestionDuotone />,
+        label: 'Contact',
+        path: 'mailto:matt@askcarlo.ai',
+        icon: <PiEnvelopeSimpleDuotone />,
+        external: true,
     },
 ]
 
-const _UserDropdown = () => {
+const UserDropdownBase = () => {
     const { session, isLoaded } = useCurrentSession()
     const { signOut } = useClerk()
     const [mounted, setMounted] = useState(false)
@@ -71,12 +72,21 @@ const _UserDropdown = () => {
                     eventKey={item.label}
                     className="px-0"
                 >
-                    <Link className="flex h-full w-full px-2" href={item.path}>
-                        <span className="flex gap-2 items-center w-full">
-                            <span className="text-xl">{item.icon}</span>
-                            <span>{item.label}</span>
-                        </span>
-                    </Link>
+                    {item.external ? (
+                        <a className="flex h-full w-full px-2" href={item.path}>
+                            <span className="flex gap-2 items-center w-full">
+                                <span className="text-xl">{item.icon}</span>
+                                <span>{item.label}</span>
+                            </span>
+                        </a>
+                    ) : (
+                        <Link className="flex h-full w-full px-2" href={item.path}>
+                            <span className="flex gap-2 items-center w-full">
+                                <span className="text-xl">{item.icon}</span>
+                                <span>{item.label}</span>
+                            </span>
+                        </Link>
+                    )}
                 </Dropdown.Item>
             ))}
             <Dropdown.Item
@@ -93,6 +103,6 @@ const _UserDropdown = () => {
     )
 }
 
-const UserDropdown = withHeaderItem(_UserDropdown)
+const UserDropdown = withHeaderItem(UserDropdownBase)
 
 export default UserDropdown

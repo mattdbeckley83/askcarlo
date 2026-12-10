@@ -9,7 +9,6 @@ export default function OnboardingChecklist({ onboardingStatus }) {
     const checklistItems = [
         {
             id: 'profile',
-            reward: 25,
             label: 'Add context to your profile',
             description: 'Choose the outdoor activities you enjoy',
             completed: onboardingStatus.hasCompletedProfile,
@@ -17,7 +16,6 @@ export default function OnboardingChecklist({ onboardingStatus }) {
         },
         {
             id: 'gear',
-            reward: 25,
             label: 'Add your first gear item',
             description: 'Start building your gear inventory',
             completed: onboardingStatus.hasAddedGear,
@@ -25,19 +23,10 @@ export default function OnboardingChecklist({ onboardingStatus }) {
         },
         {
             id: 'trip',
-            reward: 25,
             label: 'Create your first trip',
             description: 'Plan a trip and add gear to it',
             completed: onboardingStatus.hasAddedTrip,
             href: '/trips?action=add',
-        },
-        {
-            id: 'carlo',
-            reward: 50,
-            label: 'Chat with Carlo',
-            description: 'Get personalized advice from our AI assistant',
-            completed: onboardingStatus.hasUsedCarlo,
-            href: '/conversations',
         },
     ]
 
@@ -63,7 +52,7 @@ export default function OnboardingChecklist({ onboardingStatus }) {
                     strokeColor="bg-[#fe7f2d]"
                 />
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     {checklistItems.map((item) => (
                         <Link
                             key={item.id}
@@ -100,11 +89,6 @@ export default function OnboardingChecklist({ onboardingStatus }) {
                                     <p className="text-sm text-gray-500 dark:text-gray-400">
                                         {item.description}
                                     </p>
-                                    {!item.completed && (
-                                        <span className="text-xs font-medium text-indigo-600 dark:text-indigo-400">
-                                            +{item.reward} tokens
-                                        </span>
-                                    )}
                                 </div>
                             </div>
                         </Link>
