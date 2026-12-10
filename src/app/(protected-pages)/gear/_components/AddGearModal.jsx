@@ -12,6 +12,8 @@ import Link from 'next/link'
 import { PiSparkle, PiLink } from 'react-icons/pi'
 import { addItem } from '@/server/actions/items/addItem'
 import { extractFromUrl } from '@/server/actions/items/extractFromUrl'
+import { useRouter } from 'next/navigation'
+import { handleOnboardingProgress } from '@/utils/onboardingFeedback'
 
 const weightUnitOptions = [
     { value: 'oz', label: 'oz' },
@@ -39,6 +41,7 @@ const loadingMessages = [
 ]
 
 const AddGearModal = ({ isOpen, onClose, categories = [], gearTypeId }) => {
+    const router = useRouter()
     const [isPending, startTransition] = useTransition()
     const [error, setError] = useState(null)
     const [productUrl, setProductUrl] = useState('')
@@ -231,6 +234,7 @@ const AddGearModal = ({ isOpen, onClose, categories = [], gearTypeId }) => {
                     product_url: '',
                 })
                 onClose()
+                handleOnboardingProgress(result.onboarding, router, 'First gear item added')
             }
         })
     }

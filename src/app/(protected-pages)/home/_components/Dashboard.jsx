@@ -2,12 +2,11 @@
 
 import OnboardingChecklist from './OnboardingChecklist'
 import DashboardOverview from './DashboardOverview'
+import { useOnboardingStatus } from '@/lib/contexts/OnboardingStatusContext'
 
-export default function Dashboard({ onboardingStatus }) {
-    const isOnboardingComplete =
-        onboardingStatus.hasAddedGear &&
-        onboardingStatus.hasAddedTrip &&
-        onboardingStatus.hasCompletedProfile
+export default function Dashboard() {
+    const onboardingStatus = useOnboardingStatus()
+    const isOnboardingComplete = onboardingStatus?.isComplete ?? false
 
     return (
         <div className="flex flex-col gap-6">

@@ -1,19 +1,17 @@
 'use client'
 
-import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import useTheme from '@/utils/hooks/useTheme'
-import { getOnboardingStatus } from '@/server/actions/dashboard/getOnboardingStatus'
+import { useOnboardingStatus } from '@/lib/contexts/OnboardingStatusContext'
 
-export default function SideNavOnboardingProgress() {
-    const [status, setStatus] = useState(null)
+// "Getting Started" progress card, shown in the desktop side nav and the
+// mobile nav drawer until onboarding is complete.
+export default function SideNavOnboardingProgress({ inDrawer = false, onNavigate }) {
+    const status = useOnboardingStatus()
     const sideNavCollapse = useTheme((state) => state.layout.sideNavCollapse)
 
-    useEffect(() => {
-        getOnboardingStatus().then(setStatus)
-    }, [])
-
-    if (!status || sideNavCollapse) return null
+    if (!status || status.isComplete) return null
+    if (sideNavCollapse && !inDrawer) return null
 
     const steps = [
         status.hasCompletedProfile,
@@ -22,14 +20,12 @@ export default function SideNavOnboardingProgress() {
     ]
     const completedCount = steps.filter(Boolean).length
     const total = steps.length
-
-    if (completedCount === total) return null
-
     const progressPercent = Math.round((completedCount / total) * 100)
 
     return (
         <Link
             href="/home"
+            onClick={onNavigate}
             className="block mx-4 mb-4 p-3 rounded-xl bg-gray-100 dark:bg-gray-700/50 hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors"
         >
             <div className="flex items-center justify-between mb-2">

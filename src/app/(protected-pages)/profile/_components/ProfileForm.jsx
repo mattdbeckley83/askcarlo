@@ -1,6 +1,8 @@
 'use client'
 
 import { useState, useTransition } from 'react'
+import { useRouter } from 'next/navigation'
+import { handleOnboardingProgress } from '@/utils/onboardingFeedback'
 import Card from '@/components/ui/Card'
 import Checkbox from '@/components/ui/Checkbox'
 import Button from '@/components/ui/Button'
@@ -16,6 +18,7 @@ const ProfileForm = ({
     selectedActivityIds: initialSelectedIds,
     activityNotes: initialActivityNotes = {},
 }) => {
+    const router = useRouter()
     const [selectedIds, setSelectedIds] = useState(new Set(initialSelectedIds))
     const [activityNotes, setActivityNotes] = useState(initialActivityNotes)
     const [expandedNotes, setExpandedNotes] = useState(new Set())
@@ -83,6 +86,7 @@ const ProfileForm = ({
             if (activitiesResult.success && contextResult.success) {
                 setSaveStatus('success')
                 setTimeout(() => setSaveStatus(null), 3000)
+                handleOnboardingProgress(activitiesResult.onboarding, router, 'Profile complete')
             } else {
                 setSaveStatus('error')
             }
