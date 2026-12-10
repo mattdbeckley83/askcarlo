@@ -10,6 +10,7 @@ import useCurrentSession from '@/utils/hooks/useCurrentSession'
 import queryRoute from '@/utils/queryRoute'
 import appConfig from '@/configs/app.config'
 import { usePathname } from 'next/navigation'
+import SideNavOnboardingProgress from '@/components/template/SideNavOnboardingProgress'
 
 const VerticalMenuContent = lazy(
     () => import('@/components/template/VerticalMenuContent'),
@@ -59,17 +60,27 @@ const MobileNav = ({ translationSetup = appConfig.activeNavTranslation }) => {
             >
                 <Suspense fallback={<></>}>
                     {isOpen && (
-                        <VerticalMenuContent
-                            collapsed={false}
-                            navigationTree={navigationTree}
-                            routeKey={currentRouteKey}
-                            userAuthority={session?.user?.authority || []}
-                            translationSetup={translationSetup}
-                            direction={direction}
-                            onMenuItemClick={handleDrawerClose}
-                        />
+                        <div className="flex-1 min-h-0 overflow-y-auto">
+                            <VerticalMenuContent
+                                collapsed={false}
+                                navigationTree={navigationTree}
+                                routeKey={currentRouteKey}
+                                userAuthority={session?.user?.authority || []}
+                                translationSetup={translationSetup}
+                                direction={direction}
+                                onMenuItemClick={handleDrawerClose}
+                            />
+                        </div>
                     )}
                 </Suspense>
+                {isOpen && (
+                    <div className="pt-4">
+                        <SideNavOnboardingProgress
+                            inDrawer
+                            onNavigate={handleDrawerClose}
+                        />
+                    </div>
+                )}
             </Drawer>
         </>
     )

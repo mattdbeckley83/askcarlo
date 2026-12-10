@@ -4,7 +4,7 @@ import { auth } from '@clerk/nextjs/server'
 import { supabaseAdmin } from '@/lib/supabase-admin'
 import { revalidatePath } from 'next/cache'
 import { getCategoryColor } from '@/lib/constants/colors'
-import { checkAndCompleteOnboarding } from '@/server/lib/onboarding'
+import { completeOnboardingStep } from '@/server/lib/onboarding'
 
 const BATCH_SIZE = 10
 
@@ -139,24 +139,9 @@ export async function importLighterpackCSV(items, gearTypeId) {
             }
         }
 
-        // Milestone: has_added_gear
-        const { data: user } = await supabaseAdmin
-            .from('users')
-            .select('has_added_gear')
-            .eq('id', userId)
-            .single()
-
-        if (user && !user.has_added_gear) {
-            await supabaseAdmin
-                .from('users')
-                .update({
-                    has_added_gear: true,
-                    first_gear_added_at: new Date().toISOString(),
-                })
-                .eq('id', userId)
-        }
-
-        await checkAndCompleteOnboarding(userId)
+        // Onboarding step: first gear (only if this import actually added items)
+        const onboarding =
+            itemsCreated > 0 ? await completeOnboardingStep(userId, 'gear') : null
 
         revalidatePath('/gear')
         revalidatePath('/home')
@@ -164,6 +149,7 @@ export async function importLighterpackCSV(items, gearTypeId) {
         return {
             success: true,
             itemsCreated,
+            onboarding,
             categoriesCreated,
             skipped,
             errors,

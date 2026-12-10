@@ -4,7 +4,7 @@ import { auth } from '@clerk/nextjs/server'
 import { supabaseAdmin } from '@/lib/supabase-admin'
 import { revalidatePath } from 'next/cache'
 import { getCategoryColor } from '@/lib/constants/colors'
-import { checkAndCompleteOnboarding } from '@/server/lib/onboarding'
+import { completeOnboardingStep } from '@/server/lib/onboarding'
 
 export async function addItem(formData) {
     const { userId } = await auth()
@@ -90,27 +90,11 @@ export async function addItem(formData) {
         return { error: 'Failed to add item' }
     }
 
-    // Update milestone flag if this is user's first gear item
-    const { data: user } = await supabaseAdmin
-        .from('users')
-        .select('has_added_gear')
-        .eq('id', userId)
-        .single()
-
-    if (user && !user.has_added_gear) {
-        await supabaseAdmin
-            .from('users')
-            .update({
-                has_added_gear: true,
-                first_gear_added_at: new Date().toISOString(),
-            })
-            .eq('id', userId)
-    }
-
-    await checkAndCompleteOnboarding(userId)
+    // Onboarding step: first gear (any item type counts)
+    const onboarding = await completeOnboardingStep(userId, 'gear')
 
     revalidatePath('/gear')
     revalidatePath('/food')
     revalidatePath('/home')
-    return { success: true, item }
+    return { success: true, item, onboarding }
 }

@@ -3,7 +3,7 @@
 import { auth } from '@clerk/nextjs/server'
 import { supabaseAdmin } from '@/lib/supabase-admin'
 import { revalidatePath } from 'next/cache'
-import { checkAndCompleteOnboarding } from '@/server/lib/onboarding'
+import { completeOnboardingStep } from '@/server/lib/onboarding'
 
 export async function updateActivities(activityIds, activityNotes = {}) {
     const { userId } = await auth()
@@ -17,6 +17,8 @@ export async function updateActivities(activityIds, activityNotes = {}) {
     }
 
     try {
+        let onboarding = null
+
         // Delete all existing user activities
         const { error: deleteError } = await supabaseAdmin
             .from('user_activities')
@@ -45,29 +47,13 @@ export async function updateActivities(activityIds, activityNotes = {}) {
                 return { error: 'Failed to update activities' }
             }
 
-            // Update milestone flag if this is user's first time completing profile
-            const { data: user } = await supabaseAdmin
-                .from('users')
-                .select('has_completed_profile')
-                .eq('id', userId)
-                .single()
-
-            if (user && !user.has_completed_profile) {
-                await supabaseAdmin
-                    .from('users')
-                    .update({
-                        has_completed_profile: true,
-                        profile_completed_at: new Date().toISOString(),
-                    })
-                    .eq('id', userId)
-            }
+            // Onboarding step: profile (at least one activity selected)
+            onboarding = await completeOnboardingStep(userId, 'profile')
         }
-
-        await checkAndCompleteOnboarding(userId)
 
         revalidatePath('/profile')
         revalidatePath('/home')
-        return { success: true }
+        return { success: true, onboarding }
     } catch (error) {
         console.error('Error in updateActivities:', error)
         return { error: 'An unexpected error occurred' }

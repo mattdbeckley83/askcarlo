@@ -8,6 +8,7 @@ import Input from '@/components/ui/Input'
 import Select from '@/components/ui/Select'
 import FormItem from '@/components/ui/Form/FormItem'
 import { addTrip } from '@/server/actions/trips/addTrip'
+import { handleOnboardingProgress } from '@/utils/onboardingFeedback'
 
 const AddTripModal = ({ isOpen, onClose, activities = [] }) => {
     const router = useRouter()
@@ -69,10 +70,12 @@ const AddTripModal = ({ isOpen, onClose, activities = [] }) => {
             if (result.error) {
                 setError(result.error)
             } else {
-                // Reset form and navigate to the new trip
+                // Reset form and navigate to the new trip (or to the home
+                // dashboard if this trip finished onboarding)
                 resetForm()
                 onClose()
-                router.push(`/trips/${result.trip.id}`)
+                const wentHome = handleOnboardingProgress(result.onboarding, router, 'First trip created')
+                if (!wentHome) router.push(`/trips/${result.trip.id}`)
             }
         })
     }

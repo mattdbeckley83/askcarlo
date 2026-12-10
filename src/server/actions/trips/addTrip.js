@@ -3,7 +3,7 @@
 import { auth } from '@clerk/nextjs/server'
 import { supabaseAdmin } from '@/lib/supabase-admin'
 import { revalidatePath } from 'next/cache'
-import { checkAndCompleteOnboarding } from '@/server/lib/onboarding'
+import { completeOnboardingStep } from '@/server/lib/onboarding'
 
 export async function addTrip(formData) {
     const { userId } = await auth()
@@ -54,26 +54,10 @@ export async function addTrip(formData) {
         return { error: 'Failed to create trip' }
     }
 
-    // Update milestone flag if this is user's first trip
-    const { data: user } = await supabaseAdmin
-        .from('users')
-        .select('has_added_trip')
-        .eq('id', userId)
-        .single()
-
-    if (user && !user.has_added_trip) {
-        await supabaseAdmin
-            .from('users')
-            .update({
-                has_added_trip: true,
-                first_trip_added_at: new Date().toISOString(),
-            })
-            .eq('id', userId)
-    }
-
-    await checkAndCompleteOnboarding(userId)
+    // Onboarding step: first trip
+    const onboarding = await completeOnboardingStep(userId, 'trip')
 
     revalidatePath('/trips')
     revalidatePath('/home')
-    return { success: true, trip }
+    return { success: true, trip, onboarding }
 }

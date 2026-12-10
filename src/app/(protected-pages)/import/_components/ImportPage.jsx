@@ -12,6 +12,7 @@ import Select from '@/components/ui/Select'
 import { PiUploadSimple, PiX, PiTrash } from 'react-icons/pi'
 import { validateLighterpackCSV } from '@/server/actions/import/validateLighterpackCSV'
 import { importLighterpackCSV } from '@/server/actions/import/importLighterpackCSV'
+import { handleOnboardingProgress } from '@/utils/onboardingFeedback'
 
 const { Tr, Th, Td, THead, TBody } = Table
 
@@ -189,6 +190,10 @@ export default function ImportPage({ gearTypeId, existingCategories }) {
         setImportError(null)
 
         let allItemsCreated = 0
+
+        // Only the batch that completes the gear step reports it
+
+        let onboardingProgress = null
         let allCategoriesCreated = 0
         let allSkipped = 0
         let allErrors = 0
@@ -220,6 +225,9 @@ export default function ImportPage({ gearTypeId, existingCategories }) {
                 }
 
                 allItemsCreated += result.itemsCreated
+                if (result.onboarding?.stepJustCompleted || result.onboarding?.onboardingJustCompleted) {
+                    onboardingProgress = result.onboarding
+                }
                 allCategoriesCreated += result.categoriesCreated
                 allSkipped += result.skipped
                 allErrors += result.errors
@@ -236,6 +244,7 @@ export default function ImportPage({ gearTypeId, existingCategories }) {
             errors: allErrors,
         })
         setStage('success')
+        handleOnboardingProgress(onboardingProgress, router, 'Gear imported')
     }
 
     // ── Upload stage ─────────────────────────────────────────────────────────────
