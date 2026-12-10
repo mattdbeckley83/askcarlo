@@ -122,5 +122,34 @@ export async function POST(req) {
         }
     }
 
+    if (eventType === 'user.deleted') {
+        // Deleting the users row removes all of the user's data: every table
+        // with a user_id FK to users cascades (see migration 010).
+        const { id } = evt.data
+        if (!id) {
+            console.warn('user.deleted webhook without a user id; nothing to delete')
+            return new Response('Webhook processed', { status: 200 })
+        }
+
+        const { data: deleted, error } = await supabaseAdmin
+            .from('users')
+            .delete()
+            .eq('id', id)
+            .select('id')
+
+        if (error) {
+            // 500 so Clerk retries the delivery
+            console.error(`Error deleting user ${id} from Supabase:`, error)
+            return new Response('Error deleting user', { status: 500 })
+        }
+
+        // Idempotent: a retry (or a user who never had a row) deletes nothing
+        console.log(
+            deleted?.length
+                ? `Deleted user ${id} and their data`
+                : `user.deleted for ${id}: no users row (already deleted)`
+        )
+    }
+
     return new Response('Webhook processed', { status: 200 })
 }
