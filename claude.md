@@ -47,7 +47,6 @@ Carlo is a backpacking trip planning application that helps users manage gear an
 - first_gear_added_at (timestamp, nullable)
 - has_added_trip (boolean, default false)
 - first_trip_added_at (timestamp, nullable)
-- has_used_carlo_chat / first_carlo_chat_at — DEPRECATED (chat removed; dropped in follow-up migration)
 - has_completed_profile (boolean, default false)
 - profile_completed_at (timestamp, nullable)
 - onboarding_completed (boolean, default false)
@@ -148,9 +147,8 @@ Carlo is a backpacking trip planning application that helps users manage gear an
 
 **Removed features:** In-app AI chat (conversations, templates), the token
 system, Stripe payments and referrals were removed from the app code
-(branch `rebuild/remove-ai-tokens`). Their DB tables/columns/trigger are
-dropped in a follow-up migration; until then the code must not read or write
-them. `users.ai_context` and `user_activities.notes` are kept as notes for
+(branch `rebuild/remove-ai-tokens`). Their DB tables, `users` columns,
+functions and trigger were dropped by migration 011 (applied 2026-12-10). `users.ai_context` and `user_activities.notes` are kept as notes for
 external AI assistants a user connects to Carlo.
 
 ## Analytics Logic
